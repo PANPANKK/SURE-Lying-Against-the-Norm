@@ -35,4 +35,4 @@ inference:
   stages: [[0], [0, 1], [0, 1, 2, 3]]
   continuation_rates: [0.80, 0.56]
   decision_threshold: validation
-  entropy_epsilon: 0.000001
+  entropy_epsilon: 0.00000001

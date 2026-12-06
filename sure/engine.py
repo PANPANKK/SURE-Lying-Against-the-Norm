@@ -131,7 +131,8 @@ def train_expert(
             )
         else:
             epochs_without_improvement += 1
-        if epochs_without_improvement >= int(training_config["patience"]):
+        patience = training_config.get("patience")
+        if patience is not None and int(patience) > 0 and epochs_without_improvement >= int(patience):
             break
 
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)

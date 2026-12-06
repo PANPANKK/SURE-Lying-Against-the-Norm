@@ -8,7 +8,7 @@ import torch
 
 from .config import validate_config
 from .engine import evaluate_cascade
-from .metrics import classification_metrics
+from .metrics import classification_metrics_from_predictions
 from .pipeline import load_run, make_loader, prepare_data
 from .cascade import AdaptiveCascade
 
@@ -32,7 +32,15 @@ def main() -> None:
     models, calibration = load_run(config, run_dir, device)
     cascade = AdaptiveCascade(models, calibration).to(device)
     labels, scores, active, _ = evaluate_cascade(cascade, loader, device)
-    metrics = classification_metrics(labels, scores, calibration.decision_threshold)
+    predictions = calibration.predict_labels(scores, active)
+    metrics = classification_metrics_from_predictions(
+        labels,
+        scores,
+        predictions,
+        calibration.stage_thresholds
+        if calibration.stage_thresholds is not None
+        else calibration.decision_threshold,
+    )
     metrics["average_active_experts"] = float(active.mean())
     print(json.dumps(metrics, indent=2, sort_keys=True))
 

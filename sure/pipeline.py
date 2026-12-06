@@ -18,7 +18,7 @@ from .data import (
     select_split,
 )
 from .engine import evaluate_cascade, save_json, score_expert, set_seed, train_expert
-from .metrics import classification_metrics
+from .metrics import classification_metrics_from_predictions
 from .model import SparseEvidenceExpert
 
 
@@ -37,27 +37,32 @@ def prepare_data(
 ) -> dict[str, FeatureDataset]:
     samples = load_manifest(manifest_path)
     subject_config = config["data"]["subject_z"]
-    mode = str(subject_config.get("mode", "subject_z" if subject_config.get("enabled", True) else "none")).lower()
+    mode = str(
+        subject_config.get(
+            "mode", "subject_z" if subject_config.get("enabled", True) else "none"
+        )
+    ).lower()
     stats = None
     missing_subject = str(subject_config.get("missing_subject", "error"))
-    use_norm = mode in {"subject_z", "global_z"}
+    sigma_min = float(subject_config.get("sigma_min", 1e-3))
 
     if mode == "subject_z":
         stats = compute_subject_stats(
             samples=samples,
             input_dim=int(config["data"]["input_dim"]),
             max_references=int(subject_config["max_references"]),
-            sigma_min=float(subject_config["sigma_min"]),
+            sigma_min=sigma_min,
             sigma_floor_fraction=float(subject_config["sigma_floor_fraction"]),
+            reference_swap=bool(subject_config.get("reference_swap", False)),
         )
     elif mode == "global_z":
         stats = compute_global_stats(
             samples=samples,
             input_dim=int(config["data"]["input_dim"]),
-            sigma_min=float(subject_config["sigma_min"]),
+            sigma_min=sigma_min,
         )
         missing_subject = "global"
-    elif mode != "none":
+    elif mode not in {"within_video_z", "none"}:
         raise ValueError(f"Unsupported normalization mode: {mode}")
 
     datasets: dict[str, FeatureDataset] = {}
@@ -65,9 +70,11 @@ def prepare_data(
         datasets[split] = FeatureDataset(
             samples=select_split(samples, split),
             input_dim=int(config["data"]["input_dim"]),
-            subject_z_enabled=use_norm,
+            subject_z_enabled=(mode != "none"),
             subject_stats=stats,
             missing_subject=missing_subject,
+            norm_mode=mode,
+            sigma_min=sigma_min,
         )
     return datasets
 
@@ -153,6 +160,7 @@ def train_pipeline(
         continuation_rates=inference["continuation_rates"],
         entropy_epsilon=float(inference["entropy_epsilon"]),
         threshold_mode=inference["decision_threshold"],
+        use_stage_thresholds=bool(inference.get("stage_thresholds", False)),
     )
     save_json(output_path / "calibration.json", calibration.to_dict())
 
@@ -160,8 +168,14 @@ def train_pipeline(
     labels, scores, active_experts, test_ids = evaluate_cascade(
         cascade, test_loader, device
     )
-    metrics = classification_metrics(
-        labels, scores, calibration.decision_threshold
+    predictions = calibration.predict_labels(scores, active_experts)
+    metrics = classification_metrics_from_predictions(
+        labels,
+        scores,
+        predictions,
+        calibration.stage_thresholds
+        if calibration.stage_thresholds is not None
+        else calibration.decision_threshold,
     )
     metrics["average_active_experts"] = float(active_experts.mean())
     metrics["num_test_samples"] = int(labels.size)

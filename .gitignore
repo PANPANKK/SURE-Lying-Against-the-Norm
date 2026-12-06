@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+runs/
+data/
+features/
+checkpoints/
+toy_workspace/
+*.pt
+*.pth
+*.ckpt
+*.tar.gz
+*.zip

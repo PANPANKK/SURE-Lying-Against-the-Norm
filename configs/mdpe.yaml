@@ -6,6 +6,7 @@ data:
     enabled: true
     mode: subject_z
     max_references: 3
+    reference_swap: false
     sigma_min: 0.001
     sigma_floor_fraction: 0.05
     missing_subject: error
@@ -54,4 +55,4 @@ inference:
     - [0, 1, 2, 3]
   continuation_rates: [0.80, 0.56]
   decision_threshold: validation
-  entropy_epsilon: 0.000001
+  entropy_epsilon: 0.00000001

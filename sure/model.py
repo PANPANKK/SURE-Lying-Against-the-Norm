@@ -50,7 +50,9 @@ class SparseEvidenceExpert(nn.Module):
         selected_masks = torch.zeros_like(mask)
         for batch_index in range(features.shape[0]):
             valid_count = int(mask[batch_index].sum())
-            selected_count = max(1, math.ceil(valid_count * self.sparse_ratio))
+            selected_count = min(
+                valid_count, max(1, math.ceil(valid_count * self.sparse_ratio))
+            )
             selected = torch.topk(
                 local_logits[batch_index, :valid_count],
                 k=selected_count,
