@@ -18,12 +18,5 @@ dependencies = [
     "tqdm>=4.66",
 ]
 
-[project.optional-dependencies]
-dev = ["pytest>=8.0"]
-
 [tool.setuptools.packages.find]
 include = ["sure*"]
-
-[tool.pytest.ini_options]
-pythonpath = ["."]
-testpaths = ["tests"]

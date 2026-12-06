@@ -40,7 +40,6 @@ SURE/
 │   ├── train.py           # CLI entry point for training and evaluation
 │   ├── evaluate.py        # CLI entry point for evaluating a saved run
 │   └── toy_data.py        # Synthetic data generator for sanity checks
-├── tests/                 # Unit tests for Subject-Z, reference swap, Global-Z, model, cascade, extractor
 ├── pyproject.toml
 ├── requirements.txt
 └── LICENSE
@@ -145,9 +144,6 @@ Saved run outputs include per-expert checkpoints (`checkpoints/expert_{1..4}.pt`
 Verify the full pipeline end-to-end on synthetic data (no external datasets or checkpoints required):
 
 ```bash
-# Run unit tests
-pytest -q
-
 # Generate synthetic dataset, train, and evaluate
 python -m sure.toy_data --output toy_workspace
 python -m sure.train \
