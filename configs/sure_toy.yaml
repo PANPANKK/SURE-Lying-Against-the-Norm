@@ -1,0 +1,38 @@
+seed: 2026
+
+data:
+  input_dim: 16
+  subject_z:
+    enabled: true
+    mode: subject_z
+    max_references: 3
+    sigma_min: 0.001
+    sigma_floor_fraction: 0.05
+    missing_subject: error
+
+model:
+  projection_dim: 8
+  dropout: 0.1
+
+training:
+  epochs: 2
+  batch_size: 4
+  learning_rate: 0.001
+  weight_decay: 0.0
+  patience: 2
+  ranking_margin: 0.2
+  truthful_logit_margin: 0.5
+  deceptive_logit_margin: 0.3
+  num_workers: 0
+
+experts:
+  - {name: base_sparse, sparse_ratio: 0.15, margin_weight: 0.30, ranking_weight: 0.00, class_balanced: false}
+  - {name: stage2_refiner, sparse_ratio: 0.17, margin_weight: 0.20, ranking_weight: 0.00, class_balanced: false}
+  - {name: balanced_ranker, sparse_ratio: 0.20, margin_weight: 0.10, ranking_weight: 0.10, class_balanced: true}
+  - {name: complementary_margin, sparse_ratio: 0.16, margin_weight: 0.20, ranking_weight: 0.00, class_balanced: false}
+
+inference:
+  stages: [[0], [0, 1], [0, 1, 2, 3]]
+  continuation_rates: [0.80, 0.56]
+  decision_threshold: validation
+  entropy_epsilon: 0.000001

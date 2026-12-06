@@ -1,0 +1,4 @@
+{"sample_id":"ref_001","subject_id":"subject_001","label":0,"split":"reference","feature_path":"features/ref_001.pt"}
+{"sample_id":"train_001","subject_id":"subject_001","label":1,"split":"train","feature_path":"features/train_001.pt"}
+{"sample_id":"val_001","subject_id":"subject_001","label":0,"split":"validation","feature_path":"features/val_001.pt"}
+{"sample_id":"test_001","subject_id":"subject_001","label":1,"split":"test","feature_path":"features/test_001.pt"}
